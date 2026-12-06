@@ -1,0 +1,13 @@
+.captures/
+deliverable/
+node_modules/
+previews/
+output/
+*.mp4
+*.mkv
+*.wav
+*.ass
+*.srt
+*.jpg
+*.png
+*.7z

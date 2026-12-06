@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>Eidos Backup / Backblaze Restore HUD Overlay</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent !important;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    color: #eef6ff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: transparent;
+  }
+  .mono {
+    font-family: "Cascadia Code", "JetBrains Mono", "Consolas", monospace;
+  }
+
+  /* Subtle sci-fi corner frame brackets */
+  .corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .corner.tl { top: 24px; left: 24px; border-top: 3px solid #38e8ff; border-left: 3px solid #38e8ff; }
+  .corner.tr { top: 24px; right: 24px; border-top: 3px solid #38e8ff; border-right: 3px solid #38e8ff; }
+  .corner.bl { bottom: 24px; left: 24px; border-bottom: 3px solid #38e8ff; border-left: 3px solid #38e8ff; }
+  .corner.br { bottom: 24px; right: 24px; border-bottom: 3px solid #38e8ff; border-right: 3px solid #38e8ff; }
+
+  /* Reusable glassmorphic HUD card */
+  .card {
+    position: absolute;
+    background: rgba(8, 13, 24, 0.84);
+    border: 1.5px solid rgba(56, 232, 255, 0.55);
+    border-radius: 10px;
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(56, 232, 255, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 18px 22px;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .card.danger {
+    background: rgba(24, 8, 13, 0.88);
+    border-color: rgba(255, 68, 92, 0.78);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.7),
+      0 0 28px rgba(255, 56, 86, 0.30),
+      inset 0 1px 0 rgba(255, 180, 190, 0.10);
+  }
+  .card.success {
+    background: rgba(7, 22, 18, 0.88);
+    border-color: rgba(52, 245, 168, 0.78);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.7),
+      0 0 28px rgba(52, 245, 168, 0.30),
+      inset 0 1px 0 rgba(180, 255, 225, 0.12);
+  }
+  .card.oracle {
+    background: rgba(14, 11, 24, 0.88);
+    border-color: rgba(235, 58, 78, 0.82);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.72),
+      0 0 32px rgba(235, 58, 78, 0.32),
+      inset 0 1px 0 rgba(255, 200, 210, 0.10);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.cyan { background: #38e8ff; box-shadow: 0 0 10px #38e8ff; }
+  .dot.red { background: #ff445c; box-shadow: 0 0 10px #ff445c; }
+  .dot.green { background: #34f5a8; box-shadow: 0 0 10px #34f5a8; }
+  .dot.amber { background: #ffc043; box-shadow: 0 0 10px #ffc043; }
+
+  .code-line {
+    font-size: 19px;
+    line-height: 1.5;
+    white-space: pre;
+    color: #e4f1ff;
+  }
+  .kw { color: #67e8f9; font-weight: 600; }
+  .var { color: #ffd166; font-weight: 700; }
+  .str { color: #a7f3d0; }
+  .flag { color: #c4b5fd; }
+  .err { color: #ff6b81; font-weight: 700; }
+  .ok { color: #34f5a8; font-weight: 700; }
+  .dim { color: #8da2bd; }
+  .crimson { color: #ff4d6d; font-weight: 800; }
+  .cyan-hi { color: #38e8ff; font-weight: 800; }
+
+  /* Floating character badge */
+  .badge {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: rgba(14, 10, 20, 0.88);
+    border: 2px solid #ff445c;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(255, 68, 92, 0.35);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    opacity: 0;
+  }
+  .badge.cyan {
+    border-color: #38e8ff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 22px rgba(56, 232, 255, 0.35);
+  }
+  .badge-sub {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffb3be;
+    margin-top: 2px;
+  }
+
+  /* Scan row table inside diagnostic card */
+  .scan-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+    font-size: 18px;
+    line-height: 1.65;
+  }
+
+  /* Progress bar */
+  .bar-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    margin-top: 10px;
+    border: 1px solid rgba(56, 232, 255, 0.35);
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #e63946 0%, #38e8ff 65%, #34f5a8 100%);
+    box-shadow: 0 0 16px rgba(56, 232, 255, 0.8);
+  }
+
+  /* SVG pointer lines overlay */
+  #connectors {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+
+  /* Crisp anime-style bottom subtitles */
+  #subtitle-wrap {
+    position: absolute;
+    left: 110px;
+    right: 110px;
+    bottom: 54px;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+  #subtitle-text {
+    display: inline-block;
+    font-size: 46px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.25;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    text-shadow:
+      -3px -3px 0 #050811,
+       3px -3px 0 #050811,
+      -3px  3px 0 #050811,
+       3px  3px 0 #050811,
+       0px  4px 12px rgba(0, 0, 0, 0.95);
+    padding: 4px 16px;
+  }
+  #subtitle-tag {
+    display: block;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #5eead4;
+    margin-bottom: 4px;
+    text-shadow:
+      -2px -2px 0 #050811,
+       2px -2px 0 #050811,
+      -2px  2px 0 #050811,
+       2px  2px 0 #050811;
+  }
+
+  /* Top-right subtle timestamp/context pill */
+  #date-pill {
+    position: absolute;
+    top: 28px;
+    right: 48px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(8, 13, 24, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: #9cb3ce;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Corner CAD reticles -->
+  <div class="corner tl" id="c-tl"></div>
+  <div class="corner tr" id="c-tr"></div>
+  <div class="corner bl" id="c-bl"></div>
+  <div class="corner br" id="c-br"></div>
+
+  <div id="date-pill" class="mono">DEC 5, 2026 // %USERPROFILE% RECOVERY</div>
+
+  <!-- SVG pointer lines for the iconic dual-body Eidos overwrite shot -->
+  <svg id="connectors" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <g id="dual-lines" opacity="0">
+      <!-- Left pointer: Destination card -> damaged Tatsuya (x≈515, y≈380) -->
+      <polyline points="468,315 510,315 565,370" fill="none" stroke="#ff5c77" stroke-width="3" stroke-dasharray="8 5" />
+      <circle cx="565" cy="370" r="7" fill="#ff5c77" />
+      <circle cx="565" cy="370" r="15" fill="none" stroke="#ff5c77" stroke-width="2" opacity="0.65" />
+
+      <!-- Right pointer: Backblaze Oracle card -> glowing wireframe backup (x≈1120, y≈350) -->
+      <polyline points="1340,315 1245,315 1135,355" fill="none" stroke="#38e8ff" stroke-width="3" stroke-dasharray="8 5" />
+      <circle cx="1135" cy="355" r="7" fill="#38e8ff" />
+      <circle cx="1135" cy="355" r="15" fill="none" stroke="#38e8ff" stroke-width="2" opacity="0.65" />
+    </g>
+  </svg>
+
+  <!-- BEAT 1 (0.0s - 8.8s): Masaki = opencode run --auto + cursed PowerShell script -->
+  <div id="badge-masaki" class="badge" style="left: 1210px; top: 155px;">
+    <span class="dot red"></span>
+    <div>
+      <div class="mono">opencode run --auto</div>
+      <span class="badge-sub" id="badge-masaki-sub">UNSANDBOXED SMOKE TEST</span>
+    </div>
+  </div>
+
+  <div id="card-wipe" class="card danger" style="left: 48px; top: 52px; width: 740px;">
+    <div class="card-header mono">
+      <span class="dot red"></span>
+      <span>POWERSHELL 7 // AUTOMATED SMOKE TEST</span>
+    </div>
+    <div class="code-line mono"><span class="var">$home</span> = Join-Path <span class="var">$env:TEMP</span> <span class="str">'smoke-test-...'</span></div>
+    <div id="wipe-err-line" class="code-line mono" style="font-size: 16px; margin-top: 4px; opacity: 0;"><span class="err">↳ Cannot overwrite variable home (ReadOnly, non-terminating)</span></div>
+    <div id="wipe-rm-line" class="code-line mono" style="margin-top: 10px; opacity: 0;"><span class="crimson">Remove-Item</span> <span class="flag">-Recurse -Force</span> <span class="var">$home</span> <span class="flag">-EA SilentlyContinue</span></div>
+    <div id="wipe-target-line" class="code-line mono" style="margin-top: 10px; font-size: 18px; opacity: 0;"><span class="err">▶ RESOLVED TARGET: %USERPROFILE%  [WIPING ALPHABETICALLY...]</span></div>
+  </div>
+
+  <!-- BEAT 2 (8.8s - 11.2s): Tatsuya knocked down -->
+  <div id="badge-tatsuya-down" class="badge" style="left: 58px; top: 82px;">
+    <span class="dot red"></span>
+    <div>
+      <div class="mono">%USERPROFILE%</div>
+      <span class="badge-sub">.* DOTFILES &amp; AppData\Local WIPED</span>
+    </div>
+  </div>
+
+  <!-- BEAT 3 (11.2s - 17.5s): Eye close-up — Damage Assessment -->
+  <div id="card-damage" class="card danger" style="left: 48px; top: 52px; width: 690px;">
+    <div class="card-header mono">
+      <span class="dot red"></span>
+      <span>EIDOS DAMAGE SCAN // %USERPROFILE%</span>
+    </div>
+    <div class="scan-row mono" id="dmg-1" style="opacity: 0;"><span class="err">✗ .* dotfiles</span><span><span class="crimson">115,301</span> <span class="dim">missing (4.51 GiB)</span></span></div>
+    <div class="scan-row mono" id="dmg-2" style="opacity: 0;"><span class="err">✗ AppData\Local</span><span><span class="crimson">80,090</span> <span class="dim">missing (9.47 GiB)</span></span></div>
+    <div class="scan-row mono" id="dmg-3" style="opacity: 0;"><span class="err">✗ WindowsApps</span><span><span class="crimson">AppExecLink</span> <span class="dim">reparse broken</span></span></div>
+    <div class="scan-row mono" id="dmg-4" style="opacity: 0;"><span class="err">✗ 1Password / Discord</span><span><span class="crimson">-wal/-shm</span> <span class="dim">&amp; installer.db desync</span></span></div>
+  </div>
+
+  <!-- BEAT 4 (17.5s - 21.5s): Monolithic Backblaze restore crash -->
+  <div id="card-crash" class="card danger" style="right: 48px; top: 56px; width: 640px;">
+    <div class="card-header mono">
+      <span class="dot amber"></span>
+      <span>MONOLITHIC RESTORE FAILED</span>
+    </div>
+    <div class="code-line mono" style="font-size: 18px;"><span class="err">FATAL:</span> Backblaze restore client crashed (<span class="var">0xc0000409</span>)</div>
+    <div class="code-line mono" style="font-size: 17px; margin-top: 6px;"><span class="dim">↳ 190 GB staging jammed in</span> <span class="flag">AppData\Local\uv\cache</span></div>
+    <div class="code-line mono" style="font-size: 17px; margin-top: 6px;"><span class="cyan-hi">▶ FALLING BACK TO BOUNDED ORACLE + RUST RECONCILE</span></div>
+  </div>
+
+  <!-- BEAT 5 (21.5s - 27.6s): Vertical cyan data split — Auto-start teamy-mover -->
+  <div id="card-plan-left" class="card" style="left: 44px; top: 170px; width: 575px;">
+    <div class="card-header mono">
+      <span class="dot cyan"></span>
+      <span>CAD // TEAMY-MOVER RECONCILE</span>
+    </div>
+    <div class="code-line mono" style="font-size: 18px;"><span class="kw">teamy-mover</span> reconcile plan \</div>
+    <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--oracle-root</span> <span class="str">'backblaze-b2'</span> \</div>
+    <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--destination-root</span> <span class="var">'%USERPROFILE%'</span> \</div>
+    <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--quarantine-mode</span> copy</div>
+  </div>
+
+  <div id="card-plan-right" class="card" style="right: 44px; top: 170px; width: 520px;">
+    <div class="card-header mono">
+      <span class="dot cyan"></span>
+      <span>BOUNDED OFFLINE BATCHES</span>
+    </div>
+    <div class="scan-row mono" style="font-size: 17px;"><span class="kw">BATCH 1</span><span>.* dotfiles <span class="dim">(4.51 GiB)</span></span></div>
+    <div class="scan-row mono" style="font-size: 17px;"><span class="kw">BATCH 2</span><span>AppData\Local <span class="dim">(9.47 GiB)</span></span></div>
+    <div class="scan-row mono" style="font-size: 17px;"><span class="flag">EXCLUDE</span><span class="dim">Temp, uv\cache, live post-wipe</span></div>
+    <div class="scan-row mono" style="font-size: 17px;"><span class="ok">CANARY</span><span>--stop-after-duration 15s</span></div>
+  </div>
+
+  <!-- BEAT 6 (27.6s - 32.0s): Cosmic Eidos network — Loading Magic Sequence -->
+  <div id="card-magic" class="card" style="left: 48px; top: 52px; width: 670px;">
+    <div class="card-header mono">
+      <span class="dot cyan"></span>
+      <span>MAGIC SEQUENCE // RECONCILE PLAN</span>
+    </div>
+    <div class="code-line mono" style="font-size: 18px;"><span class="ok">✓</span> Live post-wipe state archived to separate drive</div>
+    <div class="code-line mono" style="font-size: 18px; margin-top: 4px;"><span class="ok">✓</span> Locked hives marked <span class="flag">skip-plan-error</span> (UnistoreDB)</div>
+    <div class="code-line mono" style="font-size: 18px; margin-top: 4px;"><span class="cyan-hi">▶</span> Checkpointing verified · ready for <span class="kw">--only-missing</span></div>
+  </div>
+
+  <!-- BEAT 7 (32.0s - 36.8s): Reading Core Eidos data from backup -->
+  <div id="card-oracle-read" class="card oracle" style="left: 48px; top: 52px; width: 730px;">
+    <div class="card-header mono">
+      <span class="dot red"></span>
+      <span>BACKBLAZE B2 ORACLE // READING CORE EIDOS</span>
+    </div>
+    <div class="code-line mono" style="font-size: 19px;"><span class="crimson">SNAPSHOT:</span> Pre-wipe Backblaze B2 backup <span class="dim">(read-only)</span></div>
+    <div class="code-line mono" style="font-size: 18px; margin-top: 6px;"><span class="cyan-hi">PAYLOAD:</span> 195,391 files · 13.98 GiB · bytes + mtime + ADS</div>
+  </div>
+
+  <!-- BEAT 8 (36.8s - 41.8s): ICONIC DUAL-BODY WIREFRAME OVERWRITE -->
+  <div id="card-dual-top" class="card" style="left: 340px; top: 36px; width: 1240px; padding: 16px 26px;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+      <div class="code-line mono" style="font-size: 21px;"><span class="kw">$ teamy-mover</span> reconcile apply <span class="flag">--only-missing</span></div>
+      <div class="mono" style="font-size: 21px; font-weight: 800; color: #34f5a8;" id="dual-pct">0%</div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="dual-bar"></div></div>
+    <div style="display: flex; justify-content: space-between; gap: 22px; margin-top: 10px; font-size: 17px;" class="mono">
+      <span>DOTFILES: <span class="cyan-hi" id="cnt-dot">0</span> / 115,301</span>
+      <span>APPDATA\LOCAL: <span class="cyan-hi" id="cnt-app">0</span> / 80,090</span>
+      <span>VERIFIED: <span class="ok" id="cnt-gib">0.00 GiB</span></span>
+      <span>OVERWRITES: <span class="ok">0</span> · FAILURES: <span class="ok">0</span></span>
+    </div>
+  </div>
+
+  <div id="card-dual-left" class="card danger" style="left: 48px; top: 245px; width: 420px;">
+    <div class="card-header mono">
+      <span class="dot red"></span>
+      <span>DESTINATION (POST-WIPE)</span>
+    </div>
+    <div class="mono" style="font-size: 28px; font-weight: 800; color: #ff8fa3;">%USERPROFILE%</div>
+    <div class="mono" style="font-size: 16px; color: #d8e4f5; margin-top: 6px;">Missing trees restored without clobbering newer live files</div>
+  </div>
+
+  <div id="card-dual-right" class="card oracle" style="left: 1340px; top: 245px; width: 532px;">
+    <div class="card-header mono">
+      <span class="dot cyan"></span>
+      <span>CORE EIDOS BACKUP (ORACLE)</span>
+    </div>
+    <div class="mono" style="font-size: 28px; font-weight: 800; color: #5ce8ff;">BACKBLAZE B2</div>
+    <div class="mono" style="font-size: 16px; color: #d8e4f5; margin-top: 6px;">Immutable pre-wipe snapshot · full byte &amp; ADS verification</div>
+  </div>
+
+  <!-- BEAT 9 (44.7s - 47.0s): Tatsuya eyes snap open — Complete. -->
+  <div id="card-complete" class="card success" style="left: 390px; top: 48px; width: 1140px; text-align: center; padding: 16px 24px;">
+    <div class="mono" style="font-size: 24px; font-weight: 800; color: #34f5a8; letter-spacing: 0.05em; white-space: nowrap;">✓ RESTORATION COMPLETE — 195,391 FILES · 13.98 GiB · 0 OVERWRITES</div>
+  </div>
+
+  <!-- BEAT 10 (47.0s - 54.0s): Post-restore repairs + armor + Tatsuya rises + Masaki gets slapped -->
+  <div id="card-armor" class="card success" style="left: 48px; top: 52px; width: 830px;">
+    <div class="card-header mono">
+      <span class="dot green"></span>
+      <span>POST-RESTORE REPAIRS &amp; PERMANENT SAFEGUARDS</span>
+    </div>
+    <div class="code-line mono" style="font-size: 18px;"><span class="ok">✓</span> SQLite <span class="var">-wal / -shm</span> triplets restored atomically (1Password, Discord)</div>
+    <div class="code-line mono" style="font-size: 18px; margin-top: 4px;"><span class="ok">✓</span> <span class="kw">Add-AppxPackage</span> AppExecLink + <span class="str">.agents\skills</span> junctions rebuilt</div>
+    <div class="code-line mono" style="font-size: 18px; margin-top: 4px; display: flex; align-items: center; gap: 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#38e8ff" style="flex-shrink:0;"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg><span><span class="var">teamy-command-guard.ts</span> (Pi AST) + <span class="kw">teamy-speedbump</span> ARMED</span></div>
+  </div>
+
+  <div id="badge-tatsuya-online" class="badge cyan" style="right: 52px; top: 145px;">
+    <span class="dot green"></span>
+    <div>
+      <div class="mono">%USERPROFILE% — ONLINE</div>
+      <span class="badge-sub" style="color: #99f6e4;">PI AST GUARD ARMED</span>
+    </div>
+  </div>
+
+  <div id="badge-masaki-shocked" class="badge" style="right: 52px; bottom: 145px;">
+    <span class="dot red"></span>
+    <div>
+      <div class="mono">opencode run --auto</div>
+      <span class="badge-sub">REPLACED BY pi --safe-delegate</span>
+    </div>
+  </div>
+
+  <!-- Anime-style subtitles -->
+  <div id="subtitle-wrap">
+    <span id="subtitle-tag" class="mono"></span>
+    <span id="subtitle-text"></span>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const easeOutCubic = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+  function env(t, start, end, fadeIn = 0.25, fadeOut = 0.25) {
+    if (t < start || t > end) return 0;
+    const a = fadeIn > 0 ? clamp((t - start) / fadeIn, 0, 1) : 1;
+    const b = fadeOut > 0 ? clamp((end - t) / fadeOut, 0, 1) : 1;
+    return Math.min(a, b);
+  }
+
+  function showCard(id, alpha, slidePx = 12) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.opacity = alpha.toFixed(4);
+    const dy = (1 - easeOutCubic(alpha)) * slidePx;
+    el.style.transform = `translateY(${dy.toFixed(2)}px)`;
+  }
+
+  const SUBTITLES = [
+    { start: 1.42, end: 3.70, tag: "", text: "The force I just used was in violation of the rules." },
+    { start: 4.64, end: 8.77, tag: "", text: "What did I just do?" },
+    { start: 11.20, end: 16.47, tag: "", text: "Rib fractures, rupture of the liver arteries, massive hemorrhaging also likely." },
+    { start: 17.89, end: 21.14, tag: "", text: "Diminished combat capacity, now dropping below tolerable levels." },
+    { start: 22.08, end: 24.48, tag: "[teamy-mover]", text: "Self-Restoration Sequence, auto-start." },
+    { start: 27.78, end: 29.90, tag: "[teamy-mover]", text: "Loading Magic Sequence." },
+    { start: 32.19, end: 35.44, tag: "[Backblaze B2 Oracle]", text: "Reading Core Eidos data from backup." },
+    { start: 36.93, end: 39.25, tag: "[reconcile apply --only-missing]", text: "Restoration, now starting." },
+    { start: 44.87, end: 46.50, tag: "[%USERPROFILE%]", text: "Complete." }
+  ];
+
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  window.renderAt = function renderAt(t) {
+    // Corner reticles active during the whole Eidos scan/restoration (t = 11.2..47.0)
+    const cadAlpha = env(t, 11.0, 47.0, 0.4, 0.4) * 0.78;
+    for (const cid of ["c-tl", "c-tr", "c-bl", "c-br"]) {
+      document.getElementById(cid).style.opacity = cadAlpha.toFixed(4);
+    }
+
+    // Top-right date pill (t = 0.4..53.5, hidden when top-right crash card or dual card occupies it)
+    const pillBlock = Math.max(env(t, 17.2, 21.8, 0.2, 0.2), env(t, 36.5, 42.0, 0.2, 0.2));
+    document.getElementById("date-pill").style.opacity = (env(t, 0.4, 53.6, 0.4, 0.4) * (1 - pillBlock)).toFixed(4);
+
+    // Beat 1: Masaki + cursed PowerShell script
+    showCard("badge-masaki", env(t, 0.5, 8.7, 0.25, 0.25), 8);
+    showCard("card-wipe", env(t, 0.3, 8.7, 0.25, 0.25), 10);
+    document.getElementById("wipe-err-line").style.opacity = clamp((t - 1.3) / 0.25, 0, 1).toFixed(4);
+    document.getElementById("wipe-rm-line").style.opacity = clamp((t - 3.3) / 0.25, 0, 1).toFixed(4);
+    document.getElementById("wipe-target-line").style.opacity = clamp((t - 5.0) / 0.25, 0, 1).toFixed(4);
+
+    // Beat 2: Tatsuya down
+    showCard("badge-tatsuya-down", env(t, 8.8, 11.1, 0.2, 0.2), 8);
+
+    // Beat 3: Eye close-up damage scan
+    showCard("card-damage", env(t, 11.2, 17.4, 0.25, 0.25), 10);
+    document.getElementById("dmg-1").style.opacity = clamp((t - 11.6) / 0.25, 0, 1).toFixed(4);
+    document.getElementById("dmg-2").style.opacity = clamp((t - 12.6) / 0.25, 0, 1).toFixed(4);
+    document.getElementById("dmg-3").style.opacity = clamp((t - 13.7) / 0.25, 0, 1).toFixed(4);
+    document.getElementById("dmg-4").style.opacity = clamp((t - 14.8) / 0.25, 0, 1).toFixed(4);
+
+    // Beat 4: Backblaze monolithic restore crash
+    showCard("card-crash", env(t, 17.6, 21.4, 0.25, 0.25), 10);
+
+    // Beat 5: Vertical cyan code split — teamy-mover reconcile plan
+    showCard("card-plan-left", env(t, 21.6, 27.4, 0.25, 0.25), 12);
+    showCard("card-plan-right", env(t, 22.8, 27.4, 0.25, 0.25), 12);
+
+    // Beat 6: Cosmic Eidos network — Loading Magic Sequence
+    showCard("card-magic", env(t, 27.6, 31.8, 0.25, 0.25), 10);
+
+    // Beat 7: Reading Core Eidos data from backup
+    showCard("card-oracle-read", env(t, 32.0, 36.6, 0.25, 0.25), 10);
+
+    // Beat 8: Dual-body overwrite shot (36.8s - 41.7s)
+    const dualTopAlpha = env(t, 36.8, 41.7, 0.25, 0.25);
+    const dualSideAlpha = env(t, 38.0, 41.6, 0.25, 0.20);
+    showCard("card-dual-top", dualTopAlpha, 10);
+    showCard("card-dual-left", dualSideAlpha, 10);
+    showCard("card-dual-right", dualSideAlpha, 10);
+    document.getElementById("dual-lines").setAttribute("opacity", dualSideAlpha.toFixed(4));
+
+    if (dualTopAlpha > 0) {
+      const p = easeOutCubic(clamp((t - 37.0) / 4.3, 0, 1));
+      document.getElementById("dual-bar").style.width = `${(p * 100).toFixed(1)}%`;
+      document.getElementById("dual-pct").textContent = `${Math.round(p * 100)}%`;
+      document.getElementById("cnt-dot").textContent = fmtInt(115301 * p);
+      document.getElementById("cnt-app").textContent = fmtInt(80090 * p);
+      document.getElementById("cnt-gib").textContent = `${(13.98 * p).toFixed(2)} GiB`;
+    }
+
+    // Beat 9: Eyes snap open — Complete!
+    showCard("card-complete", env(t, 44.7, 47.0, 0.18, 0.25), 8);
+
+    // Beat 10: Post-restore repairs + permanent armor + Tatsuya rises + Masaki gets slapped
+    showCard("card-armor", env(t, 47.2, 53.6, 0.30, 0.35), 10);
+    showCard("badge-tatsuya-online", env(t, 49.0, 52.2, 0.20, 0.18), 8);
+    showCard("badge-masaki-shocked", env(t, 52.3, 53.8, 0.15, 0.20), 8);
+
+    // Subtitles
+    const subWrap = document.getElementById("subtitle-wrap");
+    const subText = document.getElementById("subtitle-text");
+    const subTag = document.getElementById("subtitle-tag");
+    const active = SUBTITLES.find(s => t >= s.start && t <= s.end);
+    if (active) {
+      const a = env(t, active.start, active.end, 0.12, 0.12);
+      subWrap.style.opacity = a.toFixed(4);
+      subText.textContent = active.text;
+      subTag.textContent = active.tag;
+      subTag.style.display = active.tag ? "block" : "none";
+    } else {
+      subWrap.style.opacity = "0";
+    }
+  };
+
+  window.renderAt(0);
+</script>
+</body>
+</html>
