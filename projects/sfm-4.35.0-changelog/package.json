@@ -1,0 +1,18 @@
+{
+  "name": "sfm-4.35.0-changelog-video",
+  "private": true,
+  "description": "Programmatic Motion Canvas changelog video for Super Factory Manager 4.35.0",
+  "dependencies": {
+    "@motion-canvas/2d": "3.17.2",
+    "@motion-canvas/core": "3.17.2",
+    "@motion-canvas/ffmpeg": "3.17.2",
+    "@motion-canvas/ui": "3.17.2",
+    "@motion-canvas/vite-plugin": "3.17.2",
+    "playwright": "1.64.1",
+    "vite": "5.4.21"
+  },
+  "scripts": {
+    "dev": "vite --config production/vite.config.mjs",
+    "render": "node render.cjs"
+  }
+}

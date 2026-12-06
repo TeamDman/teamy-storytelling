@@ -1,0 +1,11 @@
+.captures/
+deliverable/
+node_modules/
+previews/
+output/
+.settings/
+*.mp4
+*.mkv
+*.7z
+production/**/*.meta
+*.timestamp-*

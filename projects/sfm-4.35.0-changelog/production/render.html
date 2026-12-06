@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>SFM 4.35.0 Changelog Renderer</title>
+  </head>
+  <body>
+    <script type="module">
+      import project from '/project.ts?project';
+      import {Renderer, Vector2} from '@motion-canvas/core';
+
+      window.logs = [];
+      project.logger.onLogged.subscribe(entry => window.logs.push(entry));
+      const renderer = new Renderer(project);
+      renderer.onFinished.subscribe(code => {
+        window.result = code;
+      });
+      renderer.onFrameChanged.subscribe(frame => {
+        window.frame = frame;
+      });
+
+      window.run = async () => {
+        await renderer.render({
+          ...project.meta.getFullRenderingSettings(),
+          name: 'sfm-4.35.0-changelog',
+          size: new Vector2(1920, 1080),
+          resolutionScale: 1,
+          fps: 30,
+          range: [0, Infinity],
+          exporter: {
+            name: '@motion-canvas/ffmpeg',
+            options: {
+              fastStart: true,
+              includeAudio: false,
+            },
+          },
+        });
+        window.done = true;
+      };
+      window.ready = true;
+    </script>
+  </body>
+</html>
