@@ -15,6 +15,7 @@ import {
   createChapterHeader,
   createPill,
 } from '../theme';
+import timing from '../timing.json';
 
 export default makeScene2D(function* (view) {
   const leftCardRef = createRef<Rect>();
@@ -465,5 +466,5 @@ export default makeScene2D(function* (view) {
   );
   toggleLabel('false (Silent Mode)');
 
-  yield* waitFor(3.8);
+  yield* waitFor(timing.chapters.uxAndLocalization.finalWaitSec);
 });

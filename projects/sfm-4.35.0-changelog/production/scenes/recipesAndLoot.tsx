@@ -15,6 +15,7 @@ import {
   createChapterHeader,
   createPill,
 } from '../theme';
+import timing from '../timing.json';
 
 export default makeScene2D(function* (view) {
   const leftCardRef = createRef<Rect>();
@@ -454,5 +455,5 @@ export default makeScene2D(function* (view) {
   yield* strikeRef().end(1, 0.55, easeOutExpo);
   yield* fixedBadgeRef().opacity(1, 0.5, easeOutCubic);
 
-  yield* waitFor(4.8);
+  yield* waitFor(timing.chapters.recipesAndLoot.finalWaitSec);
 });

@@ -10,6 +10,7 @@ import {
   waitFor,
 } from '@motion-canvas/core';
 import {COLORS, FONTS, createBackdrop, createPill} from '../theme';
+import timing from '../timing.json';
 
 export default makeScene2D(function* (view) {
   const badgeRef = createRef<Rect>();
@@ -322,5 +323,5 @@ export default makeScene2D(function* (view) {
   );
 
   yield* agendaRef().opacity(1, 0.5, easeOutCubic);
-  yield* waitFor(3.2);
+  yield* waitFor(timing.chapters.intro.finalWaitSec);
 });

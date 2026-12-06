@@ -1,0 +1,49 @@
+{
+  "title": "Super Factory Manager 4.35.0 Changelog",
+  "leadInSec": 0.35,
+  "tailPadSec": 0.85,
+  "chapters": [
+    {
+      "id": "intro",
+      "scene": "intro",
+      "minDurationSec": 7.2,
+      "animationSec": 3.03,
+      "text": "Super Factory Manager four point thirty-five point zero is here. Ten Minecraft targets, fifteen hundred ninety J-Unit tests, and over twenty-three hundred real Game Tests, all passing with zero failures."
+    },
+    {
+      "id": "energyProgress",
+      "scene": "energyProgress",
+      "minDurationSec": 10.2,
+      "animationSec": 8.55,
+      "text": "First up, issue six ten fixes quantized energy extraction. Previously, if a power source refused a tiny one F-E pull for a nearly full dropper, S-F-M marked the source exhausted and starved later machines. Now it skips only that single transfer and keeps powering the rest of your factory."
+    },
+    {
+      "id": "tunnelledRelay",
+      "scene": "tunnelledRelay",
+      "minDurationSec": 10.2,
+      "animationSec": 5.45,
+      "text": "On Neo-Forge one point twenty point three through twenty-six point one point two, issue six twenty adds a tunneled capability relay across all five tunneled blocks. When a far-side machine is placed, removed, or replaced, invalidations flush after the level tick so cached consumers never hold stale handles."
+    },
+    {
+      "id": "recipesAndLoot",
+      "scene": "recipesAndLoot",
+      "minDurationSec": 9.8,
+      "animationSec": 4.10,
+      "text": "For modpacks and datapacks, issue six twenty-one moves twelve S-F-M recipes and ten unlock advancements out of the Minecraft namespace into data slash S-F-M. Crafting stays identical, just update any custom scripts. Meanwhile, issue five eighty-three removes the broken buffer block loot table for clean startup logs."
+    },
+    {
+      "id": "uxAndLocalization",
+      "scene": "uxAndLocalization",
+      "minDurationSec": 8.6,
+      "animationSec": 3.90,
+      "text": "For quality of life, issue four ninety-three adds a client option to quiet repeated Label Gun push and pull chat messages during big builds. We also ship a brand-new French translation with two hundred seventy-six entries, plus twenty-three new Brazilian Portuguese strings."
+    },
+    {
+      "id": "outro",
+      "scene": "outro",
+      "minDurationSec": 6.8,
+      "animationSec": 1.78,
+      "text": "Every build from Forge one point nineteen point two through Neo-Forge twenty-six point one point two passed the full verification matrix. Super Factory Manager four point thirty-five point zero is ready for your factory."
+    }
+  ]
+}

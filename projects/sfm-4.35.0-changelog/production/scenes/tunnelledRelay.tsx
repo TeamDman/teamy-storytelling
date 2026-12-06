@@ -20,6 +20,7 @@ import {
 import tunnel03 from '../../.captures/issue620/orbit-03.png';
 import tunnel01 from '../../.captures/issue620/orbit-01.png';
 import tunnel05 from '../../.captures/issue620/orbit-05.png';
+import timing from '../timing.json';
 
 export default makeScene2D(function* (view) {
   const diagCardRef = createRef<Rect>();
@@ -610,5 +611,5 @@ export default makeScene2D(function* (view) {
   );
   angleLabel('Orbit 5/8  ·  Furnace & Cable Angle');
 
-  yield* waitFor(3.6);
+  yield* waitFor(timing.chapters.tunnelledRelay.finalWaitSec);
 });

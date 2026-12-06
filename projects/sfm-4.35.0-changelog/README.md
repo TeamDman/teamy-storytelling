@@ -24,14 +24,21 @@ Programmatic 1080p @ 30fps release changelog video for **Super Factory Manager `
    ```powershell
    npm install --ignore-scripts
    ```
-3. **Render final 1080p deliverables**:
+3. **Synthesize multi-voice narration & sidechain-ducked background music** (optional — writes gitignored WAVs to `.captures/audio/` and updates `production/timing.json`):
+   ```powershell
+   pwsh -NoProfile -File .\scripts\synthesize-audio.ps1 `
+     -MusicTrack "<path-to-free-to-use-instrumental.wav>" `
+     -AltMusicTrack "<path-to-alt-instrumental.wav>"
+   ```
+   Generates 5 audio mixes across local CUDA `teamy-tts` (`glados-p2`, `glados-p1`) and Windows OneCore (`Microsoft Mark`, `Microsoft Zira`) with `-16 LUFS` voice normalization and smooth FFmpeg sidechain ducking.
+4. **Render final 1080p deliverables**:
    ```powershell
    node render.cjs
    ```
-   Outputs gitignored deliverables to `deliverable/preview.mp4` and `deliverable/sfm-4.35.0-changelog.mkv`.
+   Outputs gitignored deliverables to `deliverable/preview.mp4`, `deliverable/sfm-4.35.0-changelog.mkv`, `deliverable/video-silent.mp4`, and per-voice candidates (`deliverable/candidate-glados-p2.mp4`, `deliverable/candidate-glados-p2-chill.mp4`, `deliverable/candidate-glados-p1.mp4`, `deliverable/candidate-narrator-mark.mp4`, `deliverable/candidate-narrator-zira.mp4`).
 
 ## Provenance & Licensing
 
-- Original Motion Canvas scenes, theme, and scripts in this folder are licensed under **MPL-2.0** (see repository root [LICENSE](../../LICENSE)).
+- Original Motion Canvas scenes, narration script, theme, and scripts in this folder are licensed under **MPL-2.0** (see repository root [LICENSE](../../LICENSE)).
 - Local Windows system fonts (`Segoe UI`, `Cascadia Code` / `Cascadia Mono`) are used at render time and are not redistributed in this repository.
-- Minecraft 1.21.1 captures in `.captures/` and rendered outputs in `deliverable/` are intentionally gitignored so no third-party game textures or large binaries are committed.
+- Minecraft 1.21.1 captures and synthesized/mixed audio in `.captures/`, third-party royalty-free music tracks, and rendered outputs in `deliverable/` are intentionally gitignored so no third-party game textures, external audio, or large binaries are committed.

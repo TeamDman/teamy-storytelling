@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-12-05T20:00:51.6563207-05:00",
+  "leadInSec": 0.35,
+  "tailPadSec": 0.85,
+  "totalDurationSec": 97.5,
+  "chapters": {
+    "uxAndLocalization": {
+      "startSec": 68.2,
+      "durationSec": 16.1,
+      "animationSec": 3.9,
+      "finalWaitSec": 12.2,
+      "voiceDurations": {
+        "glados-p2": 14.662,
+        "narrator-zira": 14.889,
+        "glados-p1": 14.552,
+        "narrator-mark": 13.881
+      }
+    },
+    "tunnelledRelay": {
+      "startSec": 31.2,
+      "durationSec": 18.0,
+      "animationSec": 5.45,
+      "finalWaitSec": 12.55,
+      "voiceDurations": {
+        "glados-p2": 16.135,
+        "narrator-zira": 16.783,
+        "glados-p1": 16.02,
+        "narrator-mark": 15.796
+      }
+    },
+    "recipesAndLoot": {
+      "startSec": 49.2,
+      "durationSec": 19.0,
+      "animationSec": 4.1,
+      "finalWaitSec": 14.9,
+      "voiceDurations": {
+        "glados-p2": 17.319,
+        "narrator-zira": 17.752,
+        "glados-p1": 17.272,
+        "narrator-mark": 16.714
+      }
+    },
+    "energyProgress": {
+      "startSec": 13.4,
+      "durationSec": 17.8,
+      "animationSec": 8.55,
+      "finalWaitSec": 9.25,
+      "voiceDurations": {
+        "glados-p2": 15.095,
+        "narrator-zira": 16.577,
+        "glados-p1": 14.957,
+        "narrator-mark": 15.415
+      }
+    },
+    "intro": {
+      "startSec": 0.0,
+      "durationSec": 13.4,
+      "animationSec": 3.03,
+      "finalWaitSec": 10.37,
+      "voiceDurations": {
+        "glados-p2": 11.413,
+        "narrator-zira": 12.183,
+        "glados-p1": 11.451,
+        "narrator-mark": 11.228
+      }
+    },
+    "outro": {
+      "startSec": 84.3,
+      "durationSec": 13.2,
+      "animationSec": 1.78,
+      "finalWaitSec": 11.42,
+      "voiceDurations": {
+        "glados-p2": 11.769,
+        "narrator-zira": 11.879,
+        "glados-p1": 12.0,
+        "narrator-mark": 10.864
+      }
+    }
+  }
+}

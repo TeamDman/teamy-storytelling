@@ -19,6 +19,7 @@ import {
 import orbit03 from '../../.captures/issue610/orbit-03.png';
 import orbit04 from '../../.captures/issue610/orbit-04.png';
 import orbit01 from '../../.captures/issue610/orbit-01.png';
+import timing from '../timing.json';
 
 export default makeScene2D(function* (view) {
   const simCardRef = createRef<Rect>();
@@ -798,5 +799,5 @@ export default makeScene2D(function* (view) {
   // Beat 3: Orbit to angle 3 while viewer reads diff & server log evidence
   yield* img3Ref().opacity(1, 0.85, easeInOutCubic);
   angleLabel('Orbit 2/8  ·  Manager & Blocks');
-  yield* waitFor(3.8);
+  yield* waitFor(timing.chapters.energyProgress.finalWaitSec);
 });

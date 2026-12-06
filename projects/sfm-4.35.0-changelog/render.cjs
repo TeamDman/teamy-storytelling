@@ -144,14 +144,16 @@ async function main() {
   }
 
   const rawMp4 = path.join(DELIVERABLE_DIR, 'sfm-4.35.0-changelog.mp4');
+  const silentMp4 = path.join(DELIVERABLE_DIR, 'video-silent.mp4');
   const finalMkv = path.join(DELIVERABLE_DIR, 'sfm-4.35.0-changelog.mkv');
   const previewMp4 = path.join(DELIVERABLE_DIR, 'preview.mp4');
+  const audioDir = path.join(PROJECT_DIR, '.captures', 'audio');
 
   if (!fs.existsSync(rawMp4)) {
     throw new Error(`Expected Motion Canvas output missing: ${rawMp4}`);
   }
 
-  console.log('Transcoding publication-grade H.264 CRF 18 deliverables...');
+  console.log('Transcoding publication-grade H.264 CRF 18 silent master...');
   const encodeArgs = [
     '-y',
     '-loglevel',
@@ -168,12 +170,66 @@ async function main() {
     'yuv420p',
     '-movflags',
     '+faststart',
-    previewMp4,
+    silentMp4,
   ];
   const encode = spawnSync('ffmpeg', encodeArgs, {stdio: 'inherit'});
   if (encode.status !== 0) {
-    throw new Error(`ffmpeg preview.mp4 transcode failed with status ${encode.status}`);
+    throw new Error(`ffmpeg silent master transcode failed with status ${encode.status}`);
   }
+
+  const audioCandidates = [
+    {id: 'glados-p2', wav: path.join(audioDir, 'glados-p2_mixed.wav'), out: path.join(DELIVERABLE_DIR, 'candidate-glados-p2.mp4')},
+    {id: 'glados-p2-chill', wav: path.join(audioDir, 'glados-p2-chill_mixed.wav'), out: path.join(DELIVERABLE_DIR, 'candidate-glados-p2-chill.mp4')},
+    {id: 'glados-p1', wav: path.join(audioDir, 'glados-p1_mixed.wav'), out: path.join(DELIVERABLE_DIR, 'candidate-glados-p1.mp4')},
+    {id: 'narrator-mark', wav: path.join(audioDir, 'narrator-mark_mixed.wav'), out: path.join(DELIVERABLE_DIR, 'candidate-narrator-mark.mp4')},
+    {id: 'narrator-zira', wav: path.join(audioDir, 'narrator-zira_mixed.wav'), out: path.join(DELIVERABLE_DIR, 'candidate-narrator-zira.mp4')},
+  ];
+
+  let leadDeliverable = silentMp4;
+  for (const cand of audioCandidates) {
+    if (!fs.existsSync(cand.wav)) {
+      console.log(`Skipping audio candidate ${cand.id} (missing ${cand.wav})`);
+      continue;
+    }
+    console.log(`Muxing audio candidate: ${cand.id} -> ${path.basename(cand.out)}`);
+    const mux = spawnSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-loglevel',
+        'warning',
+        '-i',
+        silentMp4,
+        '-i',
+        cand.wav,
+        '-map',
+        '0:v:0',
+        '-map',
+        '1:a:0',
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-ar',
+        '48000',
+        '-shortest',
+        '-movflags',
+        '+faststart',
+        cand.out,
+      ],
+      {stdio: 'inherit'},
+    );
+    if (mux.status !== 0) {
+      throw new Error(`ffmpeg mux failed for ${cand.id} with status ${mux.status}`);
+    }
+    if (cand.id === 'glados-p2') {
+      leadDeliverable = cand.out;
+    }
+  }
+
+  fs.copyFileSync(leadDeliverable, previewMp4);
 
   const remux = spawnSync(
     'ffmpeg',
@@ -190,7 +246,7 @@ async function main() {
       '-v',
       'error',
       '-show_entries',
-      'stream=codec_name,width,height,r_frame_rate,pix_fmt,nb_frames:format=duration,size',
+      'stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels,nb_frames:format=duration,size',
       '-of',
       'json',
       previewMp4,

@@ -14,6 +14,7 @@ import {
   createChapterHeader,
   createPill,
 } from '../theme';
+import timing from '../timing.json';
 
 interface TargetRow {
   mc: string;
@@ -213,5 +214,5 @@ export default makeScene2D(function* (view) {
   );
 
   yield* footerRef().opacity(1, 0.55, easeOutCubic);
-  yield* waitFor(3.8);
+  yield* waitFor(timing.chapters.outro.finalWaitSec);
 });
