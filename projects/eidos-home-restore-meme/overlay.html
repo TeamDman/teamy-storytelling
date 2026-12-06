@@ -226,6 +226,64 @@
        2px  2px 0 #050811;
   }
 
+  /* High-impact finger-snap killshot banner */
+  .killshot {
+    position: absolute;
+    left: 360px;
+    bottom: 64px;
+    width: 1200px;
+    padding: 20px 30px;
+    border-radius: 12px;
+    background: rgba(10, 12, 22, 0.90);
+    border: 2px solid #38e8ff;
+    box-shadow:
+      0 18px 50px rgba(0, 0, 0, 0.85),
+      0 0 38px rgba(56, 232, 255, 0.45),
+      0 0 18px rgba(255, 68, 92, 0.35);
+    text-align: center;
+    opacity: 0;
+  }
+  .killshot-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .strike-red {
+    color: #ff6b81;
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    text-decoration-color: #ff2e4c;
+    opacity: 0.92;
+  }
+  .arrow-glow {
+    color: #ffd166;
+    font-size: 34px;
+  }
+  .pi-glow {
+    color: #38e8ff;
+    text-shadow: 0 0 18px rgba(56, 232, 255, 0.75);
+  }
+  .killshot-sub {
+    margin-top: 8px;
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    color: #a7f3d0;
+    font-weight: 700;
+  }
+
+  /* Subtle snap impact flash ring */
+  #snap-flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 68% 36%, rgba(160, 245, 255, 0.65) 0%, rgba(56, 232, 255, 0.15) 35%, transparent 65%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   /* Top-right subtle timestamp/context pill */
   #date-pill {
     position: absolute;
@@ -420,11 +478,25 @@
     </div>
   </div>
 
-  <div id="badge-masaki-shocked" class="badge" style="right: 52px; bottom: 145px;">
+  <!-- BEAT 11 (53.1s - 54.18s): Tense close-up before the snap -->
+  <div id="badge-masaki-target" class="badge" style="left: 48px; bottom: 118px;">
     <span class="dot red"></span>
     <div>
       <div class="mono">opencode run --auto</div>
-      <span class="badge-sub">REPLACED BY pi --safe-delegate</span>
+      <span class="badge-sub">TARGET LOCKED</span>
+    </div>
+  </div>
+
+  <!-- BEAT 12 (54.20s - 60.6s): THE FINGER-SNAP KILLSHOT! -->
+  <div id="snap-flash"></div>
+  <div id="card-killshot" class="killshot">
+    <div class="killshot-main mono">
+      <span class="strike-red">opencode run --auto</span>
+      <span class="arrow-glow">➜</span>
+      <span class="pi-glow">pi --safe-delegate</span>
+    </div>
+    <div class="killshot-sub mono">
+      REPLACED · BLOCKED AT AST BY teamy-command-guard.ts · %USERPROFILE% PROTECTED
     </div>
   </div>
 
@@ -477,9 +549,9 @@
       document.getElementById(cid).style.opacity = cadAlpha.toFixed(4);
     }
 
-    // Top-right date pill (t = 0.4..53.5, hidden when top-right crash card or dual card occupies it)
-    const pillBlock = Math.max(env(t, 17.2, 21.8, 0.2, 0.2), env(t, 36.5, 42.0, 0.2, 0.2));
-    document.getElementById("date-pill").style.opacity = (env(t, 0.4, 53.6, 0.4, 0.4) * (1 - pillBlock)).toFixed(4);
+    // Top-right date pill (t = 0.4..60.6, hidden when top-right crash card or dual card occupies it)
+    const pillBlock = Math.max(env(t, 17.2, 21.8, 0.2, 0.2), env(t, 36.5, 44.6, 0.2, 0.2));
+    document.getElementById("date-pill").style.opacity = (env(t, 0.4, 60.6, 0.4, 0.4) * (1 - pillBlock)).toFixed(4);
 
     // Beat 1: Masaki + cursed PowerShell script
     showCard("badge-masaki", env(t, 0.5, 8.7, 0.25, 0.25), 8);
@@ -511,18 +583,24 @@
     // Beat 7: Reading Core Eidos data from backup
     showCard("card-oracle-read", env(t, 32.0, 36.6, 0.25, 0.25), 10);
 
-    // Beat 8: Dual-body overwrite shot (36.8s - 41.7s)
-    const dualTopAlpha = env(t, 36.8, 41.7, 0.25, 0.25);
-    const dualSideAlpha = env(t, 38.0, 41.6, 0.25, 0.20);
+    // Beat 8: Dual-body overwrite + face merge chirp synced to hit 100% at t = 43.20s!
+    const dualTopAlpha = env(t, 36.8, 44.35, 0.25, 0.22);
+    const dualSideAlpha = env(t, 38.0, 41.35, 0.25, 0.20);
     showCard("card-dual-top", dualTopAlpha, 10);
     showCard("card-dual-left", dualSideAlpha, 10);
     showCard("card-dual-right", dualSideAlpha, 10);
     document.getElementById("dual-lines").setAttribute("opacity", dualSideAlpha.toFixed(4));
 
     if (dualTopAlpha > 0) {
-      const p = easeOutCubic(clamp((t - 37.0) / 4.3, 0, 1));
+      // Smooth ramp across 36.9s -> 43.20s so 100% lands on the exact Eidos merge chirp + flash
+      const rawP = clamp((t - 36.9) / (43.20 - 36.9), 0, 1);
+      // Slight S-curve with steady middle progress and crisp snap into 100% at 43.20s
+      const p = rawP < 1 ? 0.85 * rawP + 0.15 * (rawP * rawP * (3 - 2 * rawP)) : 1;
+      const merged = t >= 43.20;
+      const dualTopEl = document.getElementById("card-dual-top");
+      dualTopEl.className = merged ? "card success" : "card";
       document.getElementById("dual-bar").style.width = `${(p * 100).toFixed(1)}%`;
-      document.getElementById("dual-pct").textContent = `${Math.round(p * 100)}%`;
+      document.getElementById("dual-pct").textContent = merged ? "✓ 100% MERGED" : `${Math.floor(p * 100)}%`;
       document.getElementById("cnt-dot").textContent = fmtInt(115301 * p);
       document.getElementById("cnt-app").textContent = fmtInt(80090 * p);
       document.getElementById("cnt-gib").textContent = `${(13.98 * p).toFixed(2)} GiB`;
@@ -531,10 +609,22 @@
     // Beat 9: Eyes snap open — Complete!
     showCard("card-complete", env(t, 44.7, 47.0, 0.18, 0.25), 8);
 
-    // Beat 10: Post-restore repairs + permanent armor + Tatsuya rises + Masaki gets slapped
-    showCard("card-armor", env(t, 47.2, 53.6, 0.30, 0.35), 10);
-    showCard("badge-tatsuya-online", env(t, 49.0, 52.2, 0.20, 0.18), 8);
-    showCard("badge-masaki-shocked", env(t, 52.3, 53.8, 0.15, 0.20), 8);
+    // Beat 10: Post-restore repairs + permanent armor + Tatsuya rises
+    showCard("card-armor", env(t, 47.2, 52.95, 0.30, 0.25), 10);
+    showCard("badge-tatsuya-online", env(t, 49.0, 52.65, 0.20, 0.20), 8);
+
+    // Beat 11: Tense close-up before finger snap (53.15s - 54.18s)
+    showCard("badge-masaki-target", env(t, 53.15, 54.18, 0.15, 0.08), 6);
+
+    // Beat 12: FINGER-SNAP KILLSHOT right at t = 54.20s!
+    const flashAlpha = t >= 54.20 && t <= 54.52 ? (1 - (t - 54.20) / 0.32) : 0;
+    document.getElementById("snap-flash").style.opacity = clamp(flashAlpha, 0, 1).toFixed(4);
+
+    const ksEl = document.getElementById("card-killshot");
+    const ksAlpha = env(t, 54.20, 60.65, 0.08, 0.35);
+    ksEl.style.opacity = ksAlpha.toFixed(4);
+    const ksPunch = t >= 54.20 && t < 54.42 ? 1.0 + 0.08 * (1 - (t - 54.20) / 0.22) : 1.0;
+    ksEl.style.transform = `scale(${ksPunch.toFixed(4)})`;
 
     // Subtitles
     const subWrap = document.getElementById("subtitle-wrap");

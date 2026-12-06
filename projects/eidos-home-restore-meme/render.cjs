@@ -31,7 +31,7 @@ const EDGE_PATH =
 const FPS_NUM = 24000;
 const FPS_DEN = 1001;
 const FPS = FPS_NUM / FPS_DEN;
-const DURATION_SEC = 54.0;
+const DURATION_SEC = 61.0;
 const TOTAL_FRAMES = Math.round(DURATION_SEC * FPS);
 
 function parseArgs(argv) {
@@ -44,17 +44,29 @@ function parseArgs(argv) {
   return {source};
 }
 
+function probeDurationSec(file) {
+  if (!fs.existsSync(file)) return 0;
+  const p = spawnSync(
+    'ffprobe',
+    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', file],
+    {encoding: 'utf8'},
+  );
+  if (p.status !== 0) return 0;
+  return Number.parseFloat(p.stdout.trim()) || 0;
+}
+
 function ensureSourceClip(explicitSource) {
-  if (fs.existsSync(SOURCE_CLIP)) {
+  const existingDur = probeDurationSec(SOURCE_CLIP);
+  if (existingDur >= DURATION_SEC - 0.25) {
     return;
   }
   if (!explicitSource) {
     throw new Error(
-      `Missing ${SOURCE_CLIP}. Pass --source "<path-to-S01E16.mkv>" to extract the 54s clip locally.`,
+      `Missing or shorter ${SOURCE_CLIP} (${existingDur.toFixed(1)}s < ${DURATION_SEC}s). Pass --source "<path-to-S01E16.mkv>" to extract the ${DURATION_SEC}s clip locally.`,
     );
   }
   fs.mkdirSync(CAPTURES_DIR, {recursive: true});
-  console.log(`Extracting 54s 1080p clip from ${explicitSource}...`);
+  console.log(`Extracting ${DURATION_SEC}s 1080p clip from ${explicitSource}...`);
   const res = spawnSync(
     'ffmpeg',
     [
@@ -288,7 +300,9 @@ async function main() {
       '-i',
       outJpnMp4,
       '-vf',
-      'fps=1/3,scale=640:-1,tile=3x6',
+      'fps=1/3,scale=640:-1,tile=4x6',
+      '-frames:v',
+      '1',
       sheetPath,
     ],
     {stdio: 'inherit'},
