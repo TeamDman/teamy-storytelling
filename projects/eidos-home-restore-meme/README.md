@@ -1,6 +1,6 @@
 # Eidos Backup / Backblaze Home-Directory Restore Meme
 
-A 1080p meme edit pairing Tatsuya Shiba's *Self-Restoration Sequence* + sonic finger-snap counterattack (`S01E16`, *Nine Schools Competition Part IX*, `0:12:20`–`0:13:21`) from *The Irregular at Magic High School* with the December 5, 2026 `%USERPROFILE%` PowerShell `$home` wipe and Backblaze B2 + `teamy-mover` recovery.
+A 1080p meme edit pairing Tatsuya Shiba's *Self-Restoration Sequence* + sonic finger-snap counterattack (`S01E16`, *Nine Schools Competition Part IX*, `0:12:20`–`0:13:21`) from *The Irregular at Magic High School* with the December 5–6, 2026 `%USERPROFILE%` PowerShell `$home` wipe and 8:30 PM → 4:00 AM / 5:00 AM Backblaze Personal (`146.6 GB` / `375,087` files downloaded) + `teamy-mover` recovery.
 
 ## Design
 

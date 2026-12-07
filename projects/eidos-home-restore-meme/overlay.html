@@ -308,7 +308,8 @@
   <div class="corner bl" id="c-bl"></div>
   <div class="corner br" id="c-br"></div>
 
-  <div id="date-pill" class="mono">DEC 5, 2026 // %USERPROFILE% RECOVERY</div>
+  <!-- Live wall-clock pill tracking the real Dec 5–6 all-nighter (8:30 PM -> 5:00 AM) -->
+  <div id="date-pill" class="mono">DEC 5 · 8:30 PM // %USERPROFILE% RECOVERY</div>
 
   <!-- SVG pointer lines for the iconic dual-body Eidos overwrite shot -->
   <svg id="connectors" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
@@ -378,26 +379,26 @@
   </div>
 
   <!-- BEAT 5 (21.5s - 27.6s): Vertical cyan data split — Auto-start teamy-mover -->
-  <div id="card-plan-left" class="card" style="left: 44px; top: 170px; width: 575px;">
+  <div id="card-plan-left" class="card" style="left: 44px; top: 170px; width: 600px;">
     <div class="card-header mono">
       <span class="dot cyan"></span>
       <span>CAD // TEAMY-MOVER RECONCILE</span>
     </div>
     <div class="code-line mono" style="font-size: 18px;"><span class="kw">teamy-mover</span> reconcile plan \</div>
-    <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--oracle-root</span> <span class="str">'backblaze-b2'</span> \</div>
+    <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--oracle-root</span> <span class="str">'BackblazeRestore*'</span> \</div>
     <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--destination-root</span> <span class="var">'%USERPROFILE%'</span> \</div>
     <div class="code-line mono" style="font-size: 18px;">  <span class="flag">--quarantine-mode</span> copy</div>
   </div>
 
-  <div id="card-plan-right" class="card" style="right: 44px; top: 170px; width: 520px;">
+  <div id="card-plan-right" class="card" style="right: 44px; top: 170px; width: 580px;">
     <div class="card-header mono">
       <span class="dot cyan"></span>
-      <span>BOUNDED OFFLINE BATCHES</span>
+      <span>BACKBLAZE PERSONAL // OFFLINE BATCHES</span>
     </div>
-    <div class="scan-row mono" style="font-size: 17px;"><span class="kw">BATCH 1</span><span>.* dotfiles <span class="dim">(4.51 GiB)</span></span></div>
-    <div class="scan-row mono" style="font-size: 17px;"><span class="kw">BATCH 2</span><span>AppData\Local <span class="dim">(9.47 GiB)</span></span></div>
-    <div class="scan-row mono" style="font-size: 17px;"><span class="flag">EXCLUDE</span><span class="dim">Temp, uv\cache, live post-wipe</span></div>
-    <div class="scan-row mono" style="font-size: 17px;"><span class="ok">CANARY</span><span>--stop-after-duration 15s</span></div>
+    <div class="scan-row mono" style="font-size: 16.5px;"><span class="kw">BATCH 1 · 11:49 PM</span><span>62.0 GB <span class="dim">(203,365 files)</span></span></div>
+    <div class="scan-row mono" style="font-size: 16.5px;"><span class="kw">BATCH 2 · 1:06 AM</span><span>84.6 GB <span class="dim">(171,722 files)</span></span></div>
+    <div class="scan-row mono" style="font-size: 16.5px;"><span class="crimson">DOWNLOADED</span><span>146.6 GB <span class="dim">(375,087 files)</span></span></div>
+    <div class="scan-row mono" style="font-size: 16.5px;"><span class="ok">CANARY</span><span>--stop-after-duration 15s</span></div>
   </div>
 
   <!-- BEAT 6 (27.6s - 32.0s): Cosmic Eidos network — Loading Magic Sequence -->
@@ -412,26 +413,29 @@
   </div>
 
   <!-- BEAT 7 (32.0s - 36.8s): Reading Core Eidos data from backup -->
-  <div id="card-oracle-read" class="card oracle" style="left: 48px; top: 52px; width: 730px;">
+  <div id="card-oracle-read" class="card oracle" style="left: 48px; top: 52px; width: 790px;">
     <div class="card-header mono">
       <span class="dot red"></span>
-      <span>BACKBLAZE B2 ORACLE // READING CORE EIDOS</span>
+      <span>BACKBLAZE PERSONAL ORACLE // READING CORE EIDOS</span>
     </div>
-    <div class="code-line mono" style="font-size: 19px;"><span class="crimson">SNAPSHOT:</span> Pre-wipe Backblaze B2 backup <span class="dim">(read-only)</span></div>
-    <div class="code-line mono" style="font-size: 18px; margin-top: 6px;"><span class="cyan-hi">PAYLOAD:</span> 195,391 files · 13.98 GiB · bytes + mtime + ADS</div>
+    <div class="code-line mono" style="font-size: 18.5px;"><span class="crimson">DOWNLOADED:</span> 146.6 GB · 375,087 files · 61,492 folders <span class="dim">(read-only)</span></div>
+    <div class="code-line mono" style="font-size: 18px; margin-top: 6px;"><span class="cyan-hi">RECONCILE:</span> 195,391 missing files · 13.98 GiB · bytes + mtime + ADS</div>
   </div>
 
-  <!-- BEAT 8 (36.8s - 41.8s): ICONIC DUAL-BODY WIREFRAME OVERWRITE -->
-  <div id="card-dual-top" class="card" style="left: 340px; top: 36px; width: 1240px; padding: 16px 26px;">
-    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+  <!-- BEAT 8 (36.8s - 44.35s): ICONIC DUAL-BODY WIREFRAME OVERWRITE + REAL WALL-CLOCK PROGRESS -->
+  <div id="card-dual-top" class="card" style="left: 260px; top: 34px; width: 1400px; padding: 16px 26px;">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 20px;">
       <div class="code-line mono" style="font-size: 21px;"><span class="kw">$ teamy-mover</span> reconcile apply <span class="flag">--only-missing</span></div>
-      <div class="mono" style="font-size: 21px; font-weight: 800; color: #34f5a8;" id="dual-pct">0%</div>
+      <div style="display: flex; align-items: baseline; gap: 22px;" class="mono">
+        <span style="font-size: 19px; font-weight: 700; color: #ffd166;" id="dual-clock">8:30 PM · +0h 00m</span>
+        <span style="font-size: 21px; font-weight: 800; color: #34f5a8;" id="dual-pct">0%</span>
+      </div>
     </div>
     <div class="bar-track"><div class="bar-fill" id="dual-bar"></div></div>
-    <div style="display: flex; justify-content: space-between; gap: 22px; margin-top: 10px; font-size: 17px;" class="mono">
-      <span>DOTFILES: <span class="cyan-hi" id="cnt-dot">0</span> / 115,301</span>
-      <span>APPDATA\LOCAL: <span class="cyan-hi" id="cnt-app">0</span> / 80,090</span>
-      <span>VERIFIED: <span class="ok" id="cnt-gib">0.00 GiB</span></span>
+    <div style="display: flex; justify-content: space-between; gap: 18px; margin-top: 10px; font-size: 16.5px;" class="mono">
+      <span>ORACLE: <span class="crimson" id="cnt-dl">0.0 GB</span> / 146.6 GB</span>
+      <span>RESTORED: <span class="cyan-hi" id="cnt-files">0</span> / 195,391</span>
+      <span>WRITTEN: <span class="ok" id="cnt-gib">0.00 GiB</span></span>
       <span>OVERWRITES: <span class="ok">0</span> · FAILURES: <span class="ok">0</span></span>
     </div>
   </div>
@@ -442,7 +446,7 @@
       <span>DESTINATION (POST-WIPE)</span>
     </div>
     <div class="mono" style="font-size: 28px; font-weight: 800; color: #ff8fa3;">%USERPROFILE%</div>
-    <div class="mono" style="font-size: 16px; color: #d8e4f5; margin-top: 6px;">Missing trees restored without clobbering newer live files</div>
+    <div class="mono" style="font-size: 16px; color: #d8e4f5; margin-top: 6px;">195,391 missing files restored without clobbering newer live files</div>
   </div>
 
   <div id="card-dual-right" class="card oracle" style="left: 1340px; top: 245px; width: 532px;">
@@ -450,13 +454,13 @@
       <span class="dot cyan"></span>
       <span>CORE EIDOS BACKUP (ORACLE)</span>
     </div>
-    <div class="mono" style="font-size: 28px; font-weight: 800; color: #5ce8ff;">BACKBLAZE B2</div>
-    <div class="mono" style="font-size: 16px; color: #d8e4f5; margin-top: 6px;">Immutable pre-wipe snapshot · full byte &amp; ADS verification</div>
+    <div class="mono" style="font-size: 26px; font-weight: 800; color: #5ce8ff;">BACKBLAZE PERSONAL</div>
+    <div class="mono" style="font-size: 16px; color: #d8e4f5; margin-top: 6px;">146.6 GB downloaded (375,087 files) · full byte &amp; ADS verification</div>
   </div>
 
   <!-- BEAT 9 (44.7s - 47.0s): Tatsuya eyes snap open — Complete. -->
-  <div id="card-complete" class="card success" style="left: 390px; top: 48px; width: 1140px; text-align: center; padding: 16px 24px;">
-    <div class="mono" style="font-size: 24px; font-weight: 800; color: #34f5a8; letter-spacing: 0.05em; white-space: nowrap;">✓ RESTORATION COMPLETE — 195,391 FILES · 13.98 GiB · 0 OVERWRITES</div>
+  <div id="card-complete" class="card success" style="left: 290px; top: 48px; width: 1340px; text-align: center; padding: 16px 24px;">
+    <div class="mono" style="font-size: 23px; font-weight: 800; color: #34f5a8; letter-spacing: 0.04em; white-space: nowrap;">✓ RESTORATION COMPLETE · 4:00 AM (7h 30m) — 146.6 GB PULLED · 195,391 RESTORED</div>
   </div>
 
   <!-- BEAT 10 (47.0s - 54.0s): Post-restore repairs + armor + Tatsuya rises + Masaki gets slapped -->
@@ -496,7 +500,7 @@
       <span class="pi-glow">pi --safe-delegate</span>
     </div>
     <div class="killshot-sub mono">
-      REPLACED · BLOCKED AT AST BY teamy-command-guard.ts · %USERPROFILE% PROTECTED
+      BLOCKED AT AST BY teamy-command-guard.ts · 8:30 PM → 5:00 AM BEDTIME (NEVER AGAIN)
     </div>
   </div>
 
@@ -533,13 +537,58 @@
     { start: 17.89, end: 21.14, tag: "", text: "Diminished combat capacity, now dropping below tolerable levels." },
     { start: 22.08, end: 24.48, tag: "[teamy-mover]", text: "Self-Restoration Sequence, auto-start." },
     { start: 27.78, end: 29.90, tag: "[teamy-mover]", text: "Loading Magic Sequence." },
-    { start: 32.19, end: 35.44, tag: "[Backblaze B2 Oracle]", text: "Reading Core Eidos data from backup." },
+    { start: 32.19, end: 35.44, tag: "[Backblaze Personal Oracle]", text: "Reading Core Eidos data from backup." },
     { start: 36.93, end: 39.25, tag: "[reconcile apply --only-missing]", text: "Restoration, now starting." },
     { start: 44.87, end: 46.50, tag: "[%USERPROFILE%]", text: "Complete." }
   ];
 
   function fmtInt(n) {
     return Math.round(n).toLocaleString("en-US");
+  }
+
+  // Format minutes since Dec 5 00:00 (e.g. 20*60+30 = 1230 -> "DEC 5 · 8:30 PM", 28*60 = 1680 -> "DEC 6 · 4:00 AM")
+  function formatWallClock(totalMin, includeDate = true) {
+    const m = Math.round(totalMin);
+    const day = m < 1440 ? "DEC 5" : "DEC 6";
+    const dayMin = ((m % 1440) + 1440) % 1440;
+    const h24 = Math.floor(dayMin / 60);
+    const mm = String(dayMin % 60).padStart(2, "0");
+    const ampm = h24 >= 12 ? "PM" : "AM";
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return includeDate ? `${day} · ${h12}:${mm} ${ampm}` : `${h12}:${mm} ${ampm}`;
+  }
+
+  function formatElapsed(elapsedMin) {
+    const m = Math.max(0, Math.round(elapsedMin));
+    const h = Math.floor(m / 60);
+    const rem = String(m % 60).padStart(2, "0");
+    return `+${h}h ${rem}m`;
+  }
+
+  // Chronological timeline mapping video t -> real minutes since Dec 5 00:00
+  // 8:30 PM = 1230, 10:42 PM = 1362, 11:49 PM = 1429, 1:06 AM = 1506, 4:00 AM = 1680, 5:00 AM = 1740
+  function timelineMinutes(t) {
+    const knots = [
+      [0.0, 1230],   // Dec 5 8:30 PM — $home wipe
+      [11.2, 1235],  // Dec 5 8:35 PM — damage scan
+      [17.6, 1362],  // Dec 5 10:42 PM — monolithic restore crash 0xc0000409
+      [21.6, 1429],  // Dec 5 11:49 PM — BackblazeRestore Batch 1 downloaded
+      [27.6, 1506],  // Dec 6 1:06 AM — BackblazeRestoreBatch2 downloaded
+      [36.9, 1545],  // Dec 6 1:45 AM — reconcile apply begins
+      [43.2, 1680],  // Dec 6 4:00 AM — 100% merged & restored!
+      [47.2, 1710],  // Dec 6 4:30 AM — WAL / AppExecLink / guard repairs
+      [54.2, 1740],  // Dec 6 5:00 AM — finger snap & bedtime!
+      [61.0, 1740]
+    ];
+    for (let i = 0; i < knots.length - 1; i++) {
+      const [t0, m0] = knots[i];
+      const [t1, m1] = knots[i + 1];
+      if (t <= t1) {
+        const u = clamp((t - t0) / (t1 - t0), 0, 1);
+        return m0 + (m1 - m0) * u;
+      }
+    }
+    return 1740;
   }
 
   window.renderAt = function renderAt(t) {
@@ -549,9 +598,17 @@
       document.getElementById(cid).style.opacity = cadAlpha.toFixed(4);
     }
 
-    // Top-right date pill (t = 0.4..60.6, hidden when top-right crash card or dual card occupies it)
-    const pillBlock = Math.max(env(t, 17.2, 21.8, 0.2, 0.2), env(t, 36.5, 44.6, 0.2, 0.2));
-    document.getElementById("date-pill").style.opacity = (env(t, 0.4, 60.6, 0.4, 0.4) * (1 - pillBlock)).toFixed(4);
+    // Top-right live wall-clock pill (hidden during top-right crash card, dual bar, complete banner, and stadium broadcast banner at t>=57.5)
+    const pillBlock = Math.max(
+      env(t, 17.2, 21.8, 0.2, 0.2),
+      env(t, 36.5, 44.6, 0.2, 0.2),
+      env(t, 44.5, 47.2, 0.2, 0.2)
+    );
+    const pillEl = document.getElementById("date-pill");
+    const wallMin = timelineMinutes(t);
+    const elapsedMin = wallMin - 1230;
+    pillEl.textContent = `${formatWallClock(wallMin, true)} (${formatElapsed(elapsedMin)}) // %USERPROFILE%`;
+    pillEl.style.opacity = (env(t, 0.3, 57.5, 0.35, 0.25) * (1 - pillBlock)).toFixed(4);
 
     // Beat 1: Masaki + cursed PowerShell script
     showCard("badge-masaki", env(t, 0.5, 8.7, 0.25, 0.25), 8);
@@ -592,17 +649,22 @@
     document.getElementById("dual-lines").setAttribute("opacity", dualSideAlpha.toFixed(4));
 
     if (dualTopAlpha > 0) {
-      // Smooth ramp across 36.9s -> 43.20s so 100% lands on the exact Eidos merge chirp + flash
+      // Smooth ramp across 36.9s -> 43.20s so 100% + 4:00 AM (+7h 30m) lands on the exact Eidos merge chirp + flash!
       const rawP = clamp((t - 36.9) / (43.20 - 36.9), 0, 1);
-      // Slight S-curve with steady middle progress and crisp snap into 100% at 43.20s
       const p = rawP < 1 ? 0.85 * rawP + 0.15 * (rawP * rawP * (3 - 2 * rawP)) : 1;
       const merged = t >= 43.20;
       const dualTopEl = document.getElementById("card-dual-top");
       dualTopEl.className = merged ? "card success" : "card";
+      // Show the entire real wall-clock grind (8:30 PM -> 4:00 AM = 450 min = 7h 30m) ramping with the restore!
+      const barMin = 1230 + 450 * p;
+      const barElapsed = 450 * p;
+      document.getElementById("dual-clock").textContent = merged
+        ? "4:00 AM · 7h 30m ALL-NIGHTER"
+        : `${formatWallClock(barMin, false)} · ${formatElapsed(barElapsed)}`;
       document.getElementById("dual-bar").style.width = `${(p * 100).toFixed(1)}%`;
       document.getElementById("dual-pct").textContent = merged ? "✓ 100% MERGED" : `${Math.floor(p * 100)}%`;
-      document.getElementById("cnt-dot").textContent = fmtInt(115301 * p);
-      document.getElementById("cnt-app").textContent = fmtInt(80090 * p);
+      document.getElementById("cnt-dl").textContent = `${(146.6 * p).toFixed(1)} GB`;
+      document.getElementById("cnt-files").textContent = fmtInt(195391 * p);
       document.getElementById("cnt-gib").textContent = `${(13.98 * p).toFixed(2)} GiB`;
     }
 
